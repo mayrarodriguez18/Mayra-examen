@@ -6,14 +6,15 @@ import { ValidationPipe } from '@nestjs/common';
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   app.setGlobalPrefix('api/v1');
-  
+
+  //Configuración de CORS (Vital para que el frontend se conecte
   app.enableCors();
 
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,
       forbidNonWhitelisted: true,
-      transform: true,
+      transform: true, // Transforma los payloads a los tipos del DTO
     }),
   );
 
@@ -25,11 +26,14 @@ async function bootstrap() {
 
   const document = SwaggerModule.createDocument(app, config);
   SwaggerModule.setup('api/docs', app, document);
-  
-  const port = process.env.PORT ?? 3000;
-  
+
+//Solo una vez el app.listen y con '0.0.0.0'
+  const port = process.env.PORT || 3000;
   await app.listen(port, '0.0.0.0');
 
   console.log(`API ejecutándose en el puerto: ${port}`);
   console.log(`Documentación disponible en: /api/docs`);
+
+  
 }
+bootstrap();
